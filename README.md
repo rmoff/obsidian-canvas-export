@@ -106,6 +106,10 @@ Canvas files follow the [JSON Canvas](https://jsoncanvas.org/) spec and can cont
 
 This plugin uses Electron APIs for PDF export and is desktop-only.
 
+## Author
+
+[Robin Moffatt](https://rmoff.net) ([@rmoff](https://github.com/rmoff))
+
 ## License
 
 [Apache License 2.0](LICENSE)
