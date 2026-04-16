@@ -49,3 +49,10 @@
 	justify-content: flex-end;
 	margin-top: 16px;
 }
+
+.canvas-export-overwrite-buttons {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}

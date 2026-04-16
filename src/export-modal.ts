@@ -1,4 +1,4 @@
-import { Modal, Setting, ButtonComponent } from 'obsidian';
+import { Modal, ButtonComponent } from 'obsidian';
 import type CanvasExportPlugin from '../main';
 import { VALID_FORMATS, FORMAT_LABELS, type ExportFormat } from './settings';
 
@@ -31,7 +31,7 @@ export class ExportModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('canvas-export-modal');
 
-		contentEl.createEl('h2', { text: 'Export Canvas' });
+		contentEl.createEl('h2', { text: 'Export canvas' });
 
 		// Format checkboxes
 		contentEl.createEl('h3', { text: 'Formats' });

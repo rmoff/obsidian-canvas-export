@@ -23,10 +23,6 @@ export class OverwriteModal extends Modal {
 		contentEl.createEl('p', { text: this.filePath.split('/').pop() || this.filePath });
 
 		const btnRow = contentEl.createDiv({ cls: 'canvas-export-overwrite-buttons' });
-		btnRow.style.display = 'flex';
-		btnRow.style.gap = '8px';
-		btnRow.style.justifyContent = 'flex-end';
-		btnRow.style.marginTop = '16px';
 
 		new ButtonComponent(btnRow)
 			.setButtonText('Overwrite')

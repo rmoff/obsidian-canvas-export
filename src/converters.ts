@@ -293,7 +293,7 @@ canvasData.edges.forEach(e => {
   svg.appendChild(path);
   svg.appendChild(arrow);
 });
-<\/script>
+</script>
 </body>
 </html>`;
 }

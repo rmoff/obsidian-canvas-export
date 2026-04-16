@@ -1,8 +1,10 @@
 export async function generatePDF(html: string, width: number, height: number): Promise<ArrayBuffer> {
 	// Try to access Electron's BrowserWindow for PDF rendering
-	let BrowserWindow: any;
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	let BrowserWindow: (new (opts: Record<string, unknown>) => any) | undefined;
 	try {
 		// Obsidian exposes electron's remote module
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		const electron = require('electron');
 		BrowserWindow = electron.remote?.BrowserWindow || electron.BrowserWindow;
 	} catch {
@@ -11,6 +13,7 @@ export async function generatePDF(html: string, width: number, height: number): 
 
 	if (!BrowserWindow) {
 		try {
+			// eslint-disable-next-line @typescript-eslint/no-require-imports
 			const remote = require('@electron/remote');
 			BrowserWindow = remote.BrowserWindow;
 		} catch {

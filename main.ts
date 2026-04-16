@@ -22,7 +22,7 @@ export default class CanvasExportPlugin extends Plugin {
 					const file = this.app.workspace.getActiveFile();
 					if (file?.extension === 'canvas') {
 						if (!checking) {
-							this.exportCanvas(
+							void this.exportCanvas(
 								file,
 								[fmt],
 								this.settings.groupTitleSize,
@@ -60,7 +60,7 @@ export default class CanvasExportPlugin extends Plugin {
 				const file = this.app.workspace.getActiveFile();
 				if (file?.extension === 'canvas' && this.settings.lastFormats.length > 0) {
 					if (!checking) {
-						this.exportCanvas(
+						void this.exportCanvas(
 							file,
 							this.settings.lastFormats,
 							this.settings.groupTitleSize,
@@ -78,7 +78,7 @@ export default class CanvasExportPlugin extends Plugin {
 			this.app.workspace.on('file-menu', (menu: Menu, file) => {
 				if (file instanceof TFile && file.extension === 'canvas') {
 					menu.addItem((item) => {
-						item.setTitle('Export Canvas...')
+						item.setTitle('Export canvas...')
 							.setIcon('download')
 							.onClick(() => {
 								this.openExportModal(file);
@@ -99,7 +99,7 @@ export default class CanvasExportPlugin extends Plugin {
 
 	openExportModal(file: TFile) {
 		new ExportModal(this, (formats, groupTitleSize, subfolder) => {
-			this.exportCanvas(file, formats, groupTitleSize, subfolder);
+			void this.exportCanvas(file, formats, groupTitleSize, subfolder);
 		}).open();
 	}
 
@@ -130,8 +130,8 @@ export default class CanvasExportPlugin extends Plugin {
 					let filePath = this.getOutputPath(outputDir, baseName, fmt, formats);
 
 					// Check if file already exists
-					if (!!this.app.vault.getAbstractFileByPath(filePath)) {
-						const numberedPath = await this.getNumberedPath(filePath);
+					if (this.app.vault.getAbstractFileByPath(filePath)) {
+						const numberedPath = this.getNumberedPath(filePath);
 						const choice = await this.promptOverwrite(filePath, numberedPath);
 						if (choice === 'skip') continue;
 						if (choice === 'rename') filePath = numberedPath;
@@ -234,7 +234,7 @@ export default class CanvasExportPlugin extends Plugin {
 		});
 	}
 
-	private async getNumberedPath(filePath: string): Promise<string> {
+	private getNumberedPath(filePath: string): string {
 		const lastSlash = filePath.lastIndexOf('/');
 		const dir = lastSlash >= 0 ? filePath.substring(0, lastSlash + 1) : '';
 		const filename = lastSlash >= 0 ? filePath.substring(lastSlash + 1) : filePath;
@@ -253,7 +253,7 @@ export default class CanvasExportPlugin extends Plugin {
 
 		let n = 1;
 		let candidate = `${dir}${name} ${n}${ext}`;
-		while (!!this.app.vault.getAbstractFileByPath(candidate)) {
+		while (this.app.vault.getAbstractFileByPath(candidate)) {
 			n++;
 			candidate = `${dir}${name} ${n}${ext}`;
 		}
