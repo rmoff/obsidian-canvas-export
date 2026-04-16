@@ -1,10 +1,20 @@
+interface ElectronBrowserWindow {
+	loadURL(url: string): Promise<void>;
+	webContents: {
+		printToPDF(options: Record<string, unknown>): Promise<Buffer>;
+	};
+	close(): void;
+}
+
+interface ElectronBrowserWindowConstructor {
+	new (opts: Record<string, unknown>): ElectronBrowserWindow;
+}
+
 export async function generatePDF(html: string, width: number, height: number): Promise<ArrayBuffer> {
 	// Try to access Electron's BrowserWindow for PDF rendering
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let BrowserWindow: (new (opts: Record<string, unknown>) => any) | undefined;
+	let BrowserWindow: ElectronBrowserWindowConstructor | undefined;
 	try {
-		// Obsidian exposes electron's remote module
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Electron modules are only available via require() in Obsidian's runtime
 		const electron = require('electron');
 		BrowserWindow = electron.remote?.BrowserWindow || electron.BrowserWindow;
 	} catch {
@@ -13,7 +23,7 @@ export async function generatePDF(html: string, width: number, height: number): 
 
 	if (!BrowserWindow) {
 		try {
-			// eslint-disable-next-line @typescript-eslint/no-require-imports
+			// eslint-disable-next-line @typescript-eslint/no-require-imports -- Electron remote module is only available via require()
 			const remote = require('@electron/remote');
 			BrowserWindow = remote.BrowserWindow;
 		} catch {

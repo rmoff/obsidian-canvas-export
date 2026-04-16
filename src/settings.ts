@@ -39,7 +39,7 @@ export class CanvasExportSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		new Setting(containerEl).setName('Canvas export').setHeading();
+		new Setting(containerEl).setName('Export settings').setHeading();
 
 		new Setting(containerEl)
 			.setName('Group title size (%)')
@@ -59,7 +59,7 @@ export class CanvasExportSettingTab extends PluginSettingTab {
 			.setName('Output subfolder')
 			.setDesc('Leave empty to export alongside the canvas file, or enter a subfolder name.')
 			.addText(text => text
-				.setPlaceholder('e.g., exports')
+				.setPlaceholder('e.g., Exports')
 				.setValue(this.plugin.settings.outputSubfolder)
 				.onChange(async (value) => {
 					this.plugin.settings.outputSubfolder = value.trim();
