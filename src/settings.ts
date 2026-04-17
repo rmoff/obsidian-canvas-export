@@ -39,8 +39,6 @@ export class CanvasExportSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		new Setting(containerEl).setName('General').setHeading();
-
 		new Setting(containerEl)
 			.setName('Group title size (%)')
 			.setDesc('Font size of group labels as a percentage of body text (default: 150)')
