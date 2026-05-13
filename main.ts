@@ -115,11 +115,8 @@ export default class CanvasExportPlugin extends Plugin {
 			const outputDir = subfolder ? (fileDir ? fileDir + '/' + subfolder : subfolder) : fileDir;
 
 			// Ensure subfolder exists
-			if (subfolder) {
-				const folderExists = this.app.vault.getAbstractFileByPath(outputDir);
-				if (!folderExists) {
-					await this.app.vault.createFolder(outputDir);
-				}
+			if (subfolder && !(await this.app.vault.adapter.exists(outputDir))) {
+				await this.app.vault.createFolder(outputDir);
 			}
 
 			const outputs: string[] = [];
@@ -129,9 +126,10 @@ export default class CanvasExportPlugin extends Plugin {
 				try {
 					let filePath = this.getOutputPath(outputDir, baseName, fmt, formats);
 
-					// Check if file already exists
-					if (this.app.vault.getAbstractFileByPath(filePath)) {
-						const numberedPath = this.getNumberedPath(filePath);
+					// Check if file already exists (adapter.exists hits the filesystem,
+					// not the vault index — catches files Obsidian hasn't indexed yet)
+					if (await this.app.vault.adapter.exists(filePath)) {
+						const numberedPath = await this.getNumberedPath(filePath);
 						const choice = await this.promptOverwrite(filePath, numberedPath);
 						if (choice === 'skip') continue;
 						if (choice === 'rename') filePath = numberedPath;
@@ -208,6 +206,8 @@ export default class CanvasExportPlugin extends Plugin {
 		const existing = this.app.vault.getAbstractFileByPath(filePath);
 		if (existing instanceof TFile) {
 			await this.app.vault.modify(existing, content);
+		} else if (await this.app.vault.adapter.exists(filePath)) {
+			await this.app.vault.adapter.write(filePath, content);
 		} else {
 			await this.app.vault.create(filePath, content);
 		}
@@ -217,6 +217,8 @@ export default class CanvasExportPlugin extends Plugin {
 		const existing = this.app.vault.getAbstractFileByPath(filePath);
 		if (existing instanceof TFile) {
 			await this.app.vault.modifyBinary(existing, content);
+		} else if (await this.app.vault.adapter.exists(filePath)) {
+			await this.app.vault.adapter.writeBinary(filePath, content);
 		} else {
 			await this.app.vault.createBinary(filePath, content);
 		}
@@ -234,7 +236,7 @@ export default class CanvasExportPlugin extends Plugin {
 		});
 	}
 
-	private getNumberedPath(filePath: string): string {
+	private async getNumberedPath(filePath: string): Promise<string> {
 		const lastSlash = filePath.lastIndexOf('/');
 		const dir = lastSlash >= 0 ? filePath.substring(0, lastSlash + 1) : '';
 		const filename = lastSlash >= 0 ? filePath.substring(lastSlash + 1) : filePath;
@@ -253,7 +255,7 @@ export default class CanvasExportPlugin extends Plugin {
 
 		let n = 1;
 		let candidate = `${dir}${name} ${n}${ext}`;
-		while (this.app.vault.getAbstractFileByPath(candidate)) {
+		while (await this.app.vault.adapter.exists(candidate)) {
 			n++;
 			candidate = `${dir}${name} ${n}${ext}`;
 		}

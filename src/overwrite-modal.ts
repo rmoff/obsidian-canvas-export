@@ -19,7 +19,7 @@ export class OverwriteModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h3', { text: 'File already exists' });
+		this.setTitle('File already exists');
 		contentEl.createEl('p', { text: this.filePath.split('/').pop() || this.filePath });
 
 		const btnRow = contentEl.createDiv({ cls: 'canvas-export-overwrite-buttons' });

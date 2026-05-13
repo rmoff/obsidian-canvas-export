@@ -10,13 +10,21 @@ interface ElectronBrowserWindowConstructor {
 	new (opts: Record<string, unknown>): ElectronBrowserWindow;
 }
 
+interface ElectronModule {
+	remote?: { BrowserWindow?: ElectronBrowserWindowConstructor };
+	BrowserWindow?: ElectronBrowserWindowConstructor;
+}
+
+interface ElectronRemoteModule {
+	BrowserWindow?: ElectronBrowserWindowConstructor;
+}
+
 export async function generatePDF(html: string, width: number, height: number): Promise<ArrayBuffer> {
-	// Try to access Electron's BrowserWindow for PDF rendering
 	let BrowserWindow: ElectronBrowserWindowConstructor | undefined;
 	try {
 		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Electron modules are only available via require() in Obsidian's runtime
-		const electron = require('electron');
-		BrowserWindow = electron.remote?.BrowserWindow || electron.BrowserWindow;
+		const electron = require('electron') as ElectronModule;
+		BrowserWindow = electron.remote?.BrowserWindow ?? electron.BrowserWindow;
 	} catch {
 		// noop
 	}
@@ -24,7 +32,7 @@ export async function generatePDF(html: string, width: number, height: number): 
 	if (!BrowserWindow) {
 		try {
 			// eslint-disable-next-line @typescript-eslint/no-require-imports -- Electron remote module is only available via require()
-			const remote = require('@electron/remote');
+			const remote = require('@electron/remote') as ElectronRemoteModule;
 			BrowserWindow = remote.BrowserWindow;
 		} catch {
 			// noop
@@ -43,12 +51,11 @@ export async function generatePDF(html: string, width: number, height: number): 
 	});
 
 	try {
-		// Use data URL for small HTML, temp approach for large
 		const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
 		await win.loadURL(dataUrl);
 
 		// Wait for content to render
-		await new Promise(resolve => setTimeout(resolve, 500));
+		await new Promise<void>(resolve => activeWindow.setTimeout(() => resolve(), 500));
 
 		const pdf = await win.webContents.printToPDF({
 			printBackground: true,
