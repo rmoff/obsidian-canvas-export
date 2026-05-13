@@ -1,4 +1,4 @@
-import { Modal, ButtonComponent } from 'obsidian';
+import { Modal, ButtonComponent, Setting } from 'obsidian';
 import type CanvasExportPlugin from '../main';
 import { VALID_FORMATS, FORMAT_LABELS, type ExportFormat } from './settings';
 
@@ -31,10 +31,10 @@ export class ExportModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('canvas-export-modal');
 
-		contentEl.createEl('h2', { text: 'Export canvas' });
+		this.setTitle('Export canvas');
 
 		// Format checkboxes
-		contentEl.createEl('h3', { text: 'Formats' });
+		new Setting(contentEl).setName('Formats').setHeading();
 		const formatGrid = contentEl.createDiv({ cls: 'format-grid' });
 
 		for (const fmt of VALID_FORMATS) {
@@ -58,14 +58,14 @@ export class ExportModal extends Modal {
 		sizeInput.value = String(this.groupTitleSize);
 		sizeInput.min = '50';
 		sizeInput.max = '500';
-		sizeRow.createEl('span', { text: '%' });
+		sizeRow.createSpan({ text: '%' });
 		sizeInput.addEventListener('change', () => {
 			const val = parseInt(sizeInput.value);
 			if (!isNaN(val) && val > 0) this.groupTitleSize = val;
 		});
 
 		// Output location
-		contentEl.createEl('h3', { text: 'Output folder' });
+		new Setting(contentEl).setName('Output folder').setHeading();
 		const outputDiv = contentEl.createDiv({ cls: 'output-options' });
 
 		const sameLabel = outputDiv.createEl('label');
@@ -77,7 +77,7 @@ export class ExportModal extends Modal {
 		const subLabel = outputDiv.createEl('label');
 		const subRadio = subLabel.createEl('input', { type: 'radio' });
 		subRadio.name = 'output-location';
-		subRadio.checked = !!this.outputSubfolder;
+		subRadio.checked = this.outputSubfolder.length > 0;
 		subLabel.appendText('Subfolder:');
 
 		const subInput = outputDiv.createEl('input', {
