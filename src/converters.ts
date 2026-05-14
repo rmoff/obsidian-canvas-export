@@ -49,7 +49,7 @@ const PAD = 80;
 
 function prepare(raw: CanvasData): PreparedCanvas {
 	// Deep clone to avoid mutating input
-	const canvas: CanvasData = JSON.parse(JSON.stringify(raw));
+	const canvas = JSON.parse(JSON.stringify(raw)) as CanvasData;
 
 	// Strip YAML frontmatter from text nodes
 	canvas.nodes.forEach(n => {

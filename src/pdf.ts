@@ -55,7 +55,7 @@ export async function generatePDF(html: string, width: number, height: number): 
 		await win.loadURL(dataUrl);
 
 		// Wait for content to render
-		await new Promise<void>(resolve => activeWindow.setTimeout(() => resolve(), 500));
+		await new Promise<void>(resolve => window.setTimeout(() => resolve(), 500));
 
 		const pdf = await win.webContents.printToPDF({
 			printBackground: true,

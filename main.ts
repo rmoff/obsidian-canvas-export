@@ -90,7 +90,8 @@ export default class CanvasExportPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const loaded = (await this.loadData()) as Partial<CanvasExportSettings> | null;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
 	}
 
 	async saveSettings() {
@@ -106,7 +107,7 @@ export default class CanvasExportPlugin extends Plugin {
 	async exportCanvas(file: TFile, formats: ExportFormat[], groupTitleSize: number, subfolder: string) {
 		try {
 			const raw = await this.app.vault.read(file);
-			const canvas: CanvasData = JSON.parse(raw);
+			const canvas = JSON.parse(raw) as CanvasData;
 			const baseName = file.basename;
 			const opts = { baseName, groupTitleSize };
 
